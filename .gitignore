@@ -1,0 +1,27 @@
+# Python environments and generated files
+**/.venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.coverage
+**/htmlcov/
+
+# Local runtime state and secrets
+**/.run/
+**/.env
+!**/.env.example
+
+# Frontend dependencies and build outputs
+**/node_modules/
+**/dist/
+**/build/
+
+# LaTeX build products
+report/source/*.aux
+report/source/*.log
+report/source/*.out
+report/source/*.synctex.gz
+
+# Operating system files
+.DS_Store
+Thumbs.db

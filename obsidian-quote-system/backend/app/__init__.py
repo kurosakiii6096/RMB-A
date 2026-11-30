@@ -1,0 +1,1 @@
+"""Obsidian Quote API application."""

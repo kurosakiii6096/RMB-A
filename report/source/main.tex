@@ -1,0 +1,77 @@
+% !TeX program = xelatex
+\documentclass[11pt]{article}
+\usepackage[a4paper, left=2.0cm, right=2.0cm, top=2.5cm, bottom=2.5cm]{geometry}
+\usepackage[fontset=none]{ctex}
+\usepackage{booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+\setCJKmainfont[Path=fonts/, BoldFont=SimHei.ttf, ItalicFont=SimSun.ttf,
+  ItalicFeatures={FakeSlant=0.15}]{SimSun.ttf}
+\setCJKsansfont[Path=fonts/]{SimHei.ttf}
+\punctstyle{kaiming}
+\renewcommand{\emph}[1]{\textit{#1}}
+
+% 信息栏沿用北京邮电大学《多模态机器学习》报告模板。
+\newcommand{\experiName}{作业01\quad 暗曜行情股票查询系统}
+\newcommand{\supervisor}{李润楠}
+\newcommand{\name}{}
+\newcommand{\studentNum}{}
+\newcommand{\dateYear}{}
+\newcommand{\dateMonth}{}
+\newcommand{\dateDay}{}
+\newcommand{\paperTitle}{基于前后端分离的股票行情查询系统设计与验证}
+\hypersetup{pdftitle={\paperTitle},pdfsubject={多模态机器学习作业01}}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE \bfseries 《\,多\,模\,态\,机\,器\,学\,习\,》\,实\,践\,报\,告}
+\end{center}
+
+\begin{center}
+    \emph{实践名称}\underline{\makebox[24em][c]{\experiName}}
+    \emph{指导教师}\underline{\makebox[7em][c]{\supervisor}}\\[6pt]
+    \emph{姓名}\underline{\makebox[5em][c]{\name}}
+    \emph{学号}\underline{\makebox[9em][c]{\studentNum}}
+    \emph{实践日期}\underline{\makebox[3em][c]{\dateYear}}\emph{年}%
+    \underline{\makebox[2em][c]{\dateMonth}}\emph{月}%
+    \underline{\makebox[2em][c]{\dateDay}}\emph{日}
+    \emph{成绩评定}\underline{\hspace{4em}}\\[4pt]
+    \rule{\textwidth}{0.2em}
+\end{center}
+
+\begin{center}
+    {\Large \bfseries \paperTitle}
+\end{center}
+
+\begin{abstract}
+本文实现暗曜行情（Obsidian Quote），将股票检索、行情生成与图表展示接入同一查询流程。系统采用静态 Web 前端、FastAPI 后端和确定性模拟数据。实验覆盖五只标的的四种走势周期，以及页面查询、跨域访问和异常处理。
+\end{abstract}
+\noindent\textbf{关键词}\quad 股票行情\quad 前后端分离\quad REST API\quad 模拟数据
+
+\section{引言}
+股票行情查询需要把标的检索、价格序列和交易指标关联到同一只股票。本文以代码查询为入口，构建可在本机独立启动的 Web 系统。实践目标是验证从用户提交、后端响应到前端更新的完整链路，并在输入无效或后端不可用时给出明确反馈。
+
+\section{方法}
+前端基于原型 v2，以 JavaScript 防抖联想匹配代码、简称和拼音首字母。用户提交后，前端通过 HTTP 向 FastAPI 请求个股行情，并把 JSON 响应转换为报价、核心指标、五档盘口、多空情绪及分时、五日、日 K 和周 K 图。后端使用 Pydantic 定义响应模型，通过数据适配器生成确定性的模拟行情，并配置前端源的跨域访问。无效代码进入 404 提示页，接口不可达时，内置标的可回退到本地演示数据。
+
+\section{实验}
+前端和后端分别运行于本机 21796 和 8000 端口。通过 HTTP 请求检查五只股票各周期的响应状态、代码、点数和末点报价，并通过 DOM 交互测试检查搜索结果是否正确呈现。
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+用例 & 观测结果 \\
+\midrule
+五只股票 $\times$ 四种周期 & 20/20 组返回 HTTP 200，四个周期分别返回 40、30、26、20 个点，走势末点与报价一致。 \\
+联想搜索与页面展示 & 输入“宁德”后选择联想项，页面显示后端返回的宁德时代（300750），可切换图表周期。 \\
+异常与跨域 & 查询 999999 时返回 HTTP 404 并显示引导。前端源的跨域预检返回 HTTP 200。 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{结论}
+本地实验验证了股票检索、后端查询和页面渲染的完整流程。结论适用于当前五只模拟标的及本地运行条件，真实行情接入和公网运行仍待验证。
+
+\end{document}

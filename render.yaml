@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: obsidian-quote-api
+    runtime: python
+    plan: free
+    rootDir: obsidian-quote-system/backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://obsidian-quote-web.onrender.com
+
+  - type: web
+    name: obsidian-quote-web
+    runtime: static
+    rootDir: obsidian-quote-system/frontend
+    buildCommand: >-
+      printf 'window.OBSIDIAN_API_BASE_URL = \042%s\042;\n' "https://$API_BASE_URL" > config.js
+    staticPublishPath: .
+    envVars:
+      - key: API_BASE_URL
+        fromService:
+          type: web
+          name: obsidian-quote-api
+          property: host
