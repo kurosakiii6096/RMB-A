@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#000000">
-<meta name="description" content="暗曜行情 Obsidian Quote — 暗色股票行情终端，支持搜索、分时与 K 线、五档盘口、多空情绪与自选管理。">
+<meta name="theme-color" content="#f8f7f2">
+<meta name="description" content="暗曜行情 Obsidian Quote — 以报刊式版面呈现 A 股行情、自选观察、市场全景与公司公告资讯。">
 <title>暗曜行情 · Obsidian Quote 2.0</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070709'/%3E%3Crect x='4' y='4' width='24' height='24' fill='none' stroke='%23E4FF3F' stroke-width='3'/%3E%3Cpath d='M9 21l5-6 4 3 5-8' fill='none' stroke='%23E4FF3F' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./disclosures.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f8f7f2'/%3E%3Crect x='4' y='4' width='24' height='24' fill='none' stroke='%23201f1b' stroke-width='2'/%3E%3Cpath d='M9 21l5-6 4 3 5-8' fill='none' stroke='%23bc8a2c' stroke-width='3'/%3E%3C/svg%3E">
 <style>
   /* ============================================================
      DESIGN TOKENS — Apple Dark Surface
@@ -1204,7 +1205,7 @@
   }
 </style>
 </head>
-<body>
+<body class="editorial-site">
 <div class="page-grid" aria-hidden="true"></div>
 
 <!-- ============================ TICKER ============================ -->
@@ -1260,7 +1261,8 @@
         <button class="nav-tab is-active" type="button" data-view="terminal"><span class="idx">01</span>交易终端</button>
         <button class="nav-tab" type="button" data-view="market"><span class="idx">02</span>市场全景</button>
         <button class="nav-tab" type="button" data-view="watchlist"><span class="idx">03</span>自选观察</button>
-        <button class="nav-tab" type="button" data-view="data"><span class="idx">04</span>数据说明</button>
+        <button class="nav-tab" type="button" data-view="disclosures"><span class="idx">04</span>公司公告</button>
+        <button class="nav-tab" type="button" data-view="data"><span class="idx">05</span>数据说明</button>
       </nav>
       <div class="nav-meta">
         <span class="led" aria-hidden="true"></span>
@@ -1487,8 +1489,8 @@
                   <path d="M20 100 A90 90 0 0 1 200 100" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10" stroke-linecap="round"/>
                   <path d="M20 100 A90 90 0 0 1 110 10" fill="none" stroke="var(--down)" stroke-width="12" stroke-opacity=".5"/>
                   <path d="M110 10 A90 90 0 0 1 200 100" fill="none" stroke="var(--up)" stroke-width="12" stroke-opacity=".5"/>
-                  <line id="gauge-needle" x1="110" y1="100" x2="110" y2="26" stroke="#F5F5F7" stroke-width="3" stroke-linecap="round" transform="rotate(30 110 100)"/>
-                  <circle cx="110" cy="100" r="5" fill="#F5F5F7"/>
+                  <line id="gauge-needle" x1="110" y1="100" x2="110" y2="26" stroke="#201F1B" stroke-width="3" stroke-linecap="round" transform="rotate(30 110 100)"/>
+                  <circle cx="110" cy="100" r="5" fill="#201F1B"/>
                 </svg>
                 <div class="gauge-scale"><span>BEAR 0</span><span>NEUTRAL 50</span><span>BULL 100</span></div>
               </div>
@@ -1672,13 +1674,102 @@
     </section>
   </section>
 
-  <!-- ======================= VIEW 04 · DATA ======================= -->
+  <!-- ======================= VIEW 04 · DISCLOSURES ======================= -->
+  <section class="view intel-edition" id="view-disclosures" aria-labelledby="intel-title" hidden>
+    <header class="intel-masthead">
+      <p class="intel-edition-name"><span>A 股简报</span><span>上市公告 · 财经新闻</span></p>
+      <h1 id="intel-title">场外资讯</h1>
+      <time id="intel-edition-date" class="intel-edition-date"></time>
+    </header>
+
+    <nav id="intel-source-filters" class="intel-source-filters" aria-label="资讯栏目"></nav>
+
+    <form id="disclosure-form" class="intel-search" role="search" aria-label="查询市场资讯">
+      <div class="intel-query-field">
+        <label for="disclosure-query">股票或关键词</label>
+        <input id="disclosure-query" name="query" type="search" value="600519" maxlength="64" autocomplete="off" placeholder="代码、公司名或关键词" required>
+        <button id="disclosure-fetch" class="intel-button intel-button-ink" type="submit">抓取并入库</button>
+      </div>
+      <div class="intel-search-options">
+        <button id="disclosure-load" class="intel-quiet-button" type="button">读取已保存</button>
+        <button class="intel-quiet-button intel-hot-shortcut" data-hot-search type="button">搜索实时热点</button>
+        <details class="intel-source-picker">
+          <summary>抓取来源</summary>
+          <fieldset aria-label="抓取来源">
+            <label><input type="checkbox" name="intel-source" value="cninfo" checked>巨潮资讯公告</label>
+            <label><input type="checkbox" name="intel-source" value="eastmoney" checked>东方财富新闻</label>
+            <label><input type="checkbox" name="intel-source" value="google" checked>Google 新闻</label>
+            <label><input type="checkbox" name="intel-source" value="policy" checked>政策与监管</label>
+            <label><input type="checkbox" name="intel-source" value="industry" checked>行业产销数据</label>
+            <label><input type="checkbox" name="intel-source" value="social" checked>微博公开索引</label>
+          </fieldset>
+        </details>
+      </div>
+    </form>
+
+    <div class="intel-controls">
+      <div>
+        <p id="intel-summary" class="intel-summary" hidden></p>
+        <p id="disclosure-status" class="disclosure-status" role="status"></p>
+      </div>
+      <div class="intel-selects">
+        <select id="intel-category-filters" aria-label="资讯类型"><option value="all">全部类型</option></select>
+        <select id="intel-sort" aria-label="排序方式">
+          <option value="time">最新发布</option>
+          <option value="relevance">按相关性</option>
+          <option value="hot">按热度</option>
+          <option value="important">重要类型优先</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="intel-frontpage">
+      <div id="intel-feature" class="intel-feature" aria-busy="false">
+        <p class="intel-empty">正在载入已保存资讯…</p>
+      </div>
+      <aside class="intel-hotdesk" aria-labelledby="intel-hotdesk-title">
+        <h2 id="intel-hotdesk-title">热点榜</h2>
+        <button id="disclosure-hot-search" class="intel-button intel-button-yellow" data-hot-search type="button">搜索实时热点 <span aria-hidden="true">↗</span></button>
+        <ol id="intel-hot-list" class="intel-hot-list"></ol>
+        <p id="intel-hotnote" class="intel-hotnote">按关键词匹配、时效和来源排名计算。</p>
+      </aside>
+    </div>
+
+    <section id="intel-more" class="intel-more" aria-labelledby="intel-more-title" hidden>
+      <h2 id="intel-more-title">更多资讯</h2>
+      <div id="disclosures-list" class="intel-list"></div>
+      <button id="intel-load-more" class="intel-button" type="button" hidden>加载更多资讯</button>
+    </section>
+
+    <dialog id="intel-reader" class="intel-reader" aria-labelledby="intel-reader-title">
+      <div class="intel-reader-bar">
+        <span>资讯阅读</span>
+        <form method="dialog"><button type="submit" aria-label="关闭阅读窗" autofocus>关闭 <span aria-hidden="true">×</span></button></form>
+      </div>
+      <div class="intel-reader-main">
+        <p id="intel-reader-meta" class="intel-story-meta"></p>
+        <h2 id="intel-reader-title"></h2>
+        <p id="intel-reader-event" class="intel-event-context" hidden></p>
+        <ul id="intel-reader-points" class="intel-points"></ul>
+        <div class="intel-reader-actions">
+          <div class="intel-mode" role="group" aria-label="正文版本">
+            <button type="button" data-mode="clean" aria-pressed="true">清洗后文本</button>
+            <button type="button" data-mode="raw" aria-pressed="false">原始文本</button>
+          </div>
+          <a id="intel-reader-source" target="_blank" rel="noopener noreferrer">打开来源原文 ↗</a>
+        </div>
+        <pre id="intel-reader-text" class="intel-text" tabindex="0"></pre>
+      </div>
+    </dialog>
+  </section>
+
+  <!-- ======================= VIEW 05 · DATA ======================= -->
   <section class="view" id="view-data" hidden>
     <div class="view-head">
       <div>
-        <div class="eyebrow"><span class="sq"></span>04 / DATA <span class="sep">/</span> <span class="ctx">数据链路 · 接口 · 合规</span></div>
+        <div class="eyebrow"><span class="sq"></span>05 / DATA <span class="sep">/</span> <span class="ctx">数据链路 · 接口 · 合规</span></div>
         <h1 class="display">数据说明<span class="accent-dot">.</span></h1>
-        <p class="view-desc">数据从哪来、接口怎么调、颜色怎么用，全部写在这一页。<strong>默认为本地 Mock 引擎</strong>，可通过 URL 参数接入兼容的后端接口。</p>
+        <p class="view-desc">行情数据使用本地 Mock 引擎。场外资讯聚合公告、财经新闻、政策监管、行业产销和微博公开索引，并保存到本地 SQLite 数据库。</p>
       </div>
       <div class="head-panel">
         <div class="head-panel-top"><span>终端版本</span><span>BUILD</span></div>
@@ -1709,14 +1800,14 @@
           <div class="panel-head"><h2 class="panel-title">视觉系统</h2><span class="panel-note">DESIGN TOKENS</span></div>
           <div class="panel-body">
             <div class="tokens-grid">
-              <div class="swatch"><div class="swatch-color" style="background:#000000"></div><b>BG</b><span>#000000</span></div>
-              <div class="swatch"><div class="swatch-color" style="background:#1C1C1E"></div><b>SURFACE</b><span>#1C1C1E</span></div>
-              <div class="swatch"><div class="swatch-color" style="background:rgba(255,255,255,.12)"></div><b>HAIRLINE</b><span>WHITE / 12%</span></div>
-              <div class="swatch"><div class="swatch-color" style="background:#0A84FF"></div><b>ACCENT</b><span>#0A84FF</span></div>
-              <div class="swatch"><div class="swatch-color" style="background:#FF453A"></div><b>UP</b><span>#FF453A</span></div>
-              <div class="swatch"><div class="swatch-color" style="background:#30D158"></div><b>DOWN</b><span>#30D158</span></div>
-              <div class="swatch"><div class="swatch-color" style="background:#FF9F0A"></div><b>WARNING</b><span>#FF9F0A</span></div>
-              <div class="swatch"><div class="swatch-color" style="background:#F5F5F7"></div><b>TEXT</b><span>#F5F5F7</span></div>
+              <div class="swatch"><div class="swatch-color" style="background:#F8F7F2"></div><b>BG</b><span>#F8F7F2</span></div>
+              <div class="swatch"><div class="swatch-color" style="background:#FFFEFA"></div><b>SURFACE</b><span>#FFFEFA</span></div>
+              <div class="swatch"><div class="swatch-color" style="background:#D7D3C7"></div><b>HAIRLINE</b><span>#D7D3C7</span></div>
+              <div class="swatch"><div class="swatch-color" style="background:#EBBD45"></div><b>ACCENT</b><span>#EBBD45</span></div>
+              <div class="swatch"><div class="swatch-color" style="background:#BD493C"></div><b>UP</b><span>#BD493C</span></div>
+              <div class="swatch"><div class="swatch-color" style="background:#3E7853"></div><b>DOWN</b><span>#3E7853</span></div>
+              <div class="swatch"><div class="swatch-color" style="background:#A66A20"></div><b>WARNING</b><span>#A66A20</span></div>
+              <div class="swatch"><div class="swatch-color" style="background:#201F1B"></div><b>TEXT</b><span>#201F1B</span></div>
             </div>
             <div class="type-spec">
               <div class="type-row"><span>DISPLAY / 600</span><b class="type-display">行情终端 Aa</b></div>
@@ -1748,6 +1839,9 @@
             <div class="endpoint"><span class="method">GET</span><span class="path">/api/v1/stocks/{symbol}?period=intraday</span></div>
             <div class="endpoint"><span class="method">GET</span><span class="path">/api/v1/stocks/search?q=茅台</span></div>
             <div class="endpoint"><span class="method">GET</span><span class="path">/api/v1/market/indices</span></div>
+            <div class="endpoint"><span class="method">POST</span><span class="path">/api/intel/fetch</span></div>
+            <div class="endpoint"><span class="method">POST</span><span class="path">/api/intel/hot-search</span></div>
+            <div class="endpoint"><span class="method">GET</span><span class="path">/api/intel?query=600519&amp;sort=hot</span></div>
             <p style="margin:14px 0 0;color:var(--text-3);font:400 12.5px/1.7 var(--font-sans)">在网址后追加 <span style="color:var(--acid)">?api=https://your-api.example.com</span> 即可切换到真实接口；请求失败会自动回退本地演示数据。</p>
           </div>
         </section>
@@ -1806,6 +1900,7 @@
       <button type="button" data-view="terminal">交易终端</button>
       <button type="button" data-view="market">市场全景</button>
       <button type="button" data-view="watchlist">自选观察</button>
+      <button type="button" data-view="disclosures">公司公告</button>
       <button type="button" data-view="data">数据说明</button>
     </div>
     <div class="footer-meta">MOCK DATA · NOT INVESTMENT ADVICE · © 2026</div>
@@ -1815,6 +1910,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="./config.js"></script>
+<script src="./disclosures.js"></script>
 <script>
 (function () {
   "use strict";
@@ -2540,7 +2636,11 @@
     var isCandle = state.period === "daily" || state.period === "weekly";
     var showVolume = state.chart.vol;
     var showMA = state.chart.ma;
-    var colors = { up: cssVar("--up"), down: cssVar("--down"), acid: cssVar("--acid"), gold: cssVar("--gold") };
+    var colors = {
+      up: cssVar("--up"), down: cssVar("--down"), acid: cssVar("--acid"),
+      gold: cssVar("--gold"), grid: cssVar("--hair"), text: cssVar("--text-3"),
+      surface: cssVar("--card")
+    };
 
     var width = 820;
     var height = 320;
@@ -2585,12 +2685,12 @@
     for (var grid = 0; grid < 4; grid += 1) {
       var gridY = top + (grid / 3) * priceHeight;
       var gridPrice = maxPrice - (grid / 3) * (maxPrice - minPrice);
-      html += '<line x1="' + left + '" y1="' + gridY.toFixed(1) + '" x2="' + (width - right) + '" y2="' + gridY.toFixed(1) + '" stroke="rgba(255,255,255,.06)" stroke-width="1"/>';
-      html += '<text x="' + (width - right + 8) + '" y="' + (gridY + 3).toFixed(1) + '" fill="#8A8A8F" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">' + fmtPrice(gridPrice) + "</text>";
+      html += '<line x1="' + left + '" y1="' + gridY.toFixed(1) + '" x2="' + (width - right) + '" y2="' + gridY.toFixed(1) + '" stroke="' + colors.grid + '" stroke-opacity=".65" stroke-width="1"/>';
+      html += '<text x="' + (width - right + 8) + '" y="' + (gridY + 3).toFixed(1) + '" fill="' + colors.text + '" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">' + fmtPrice(gridPrice) + "</text>";
     }
     for (var vGrid = 0; vGrid < 4; vGrid += 1) {
       var vx = left + (vGrid / 3) * plotWidth;
-      html += '<line x1="' + vx.toFixed(1) + '" y1="' + top + '" x2="' + vx.toFixed(1) + '" y2="' + (top + priceHeight) + '" stroke="rgba(255,255,255,.028)" stroke-width="1"/>';
+      html += '<line x1="' + vx.toFixed(1) + '" y1="' + top + '" x2="' + vx.toFixed(1) + '" y2="' + (top + priceHeight) + '" stroke="' + colors.grid + '" stroke-opacity=".38" stroke-width="1"/>';
     }
 
     var previousY = yAt(Number(stock.prevClose));
@@ -2607,7 +2707,7 @@
       }
       var last = data[data.length - 1];
       html += '<circle cx="' + xAt(data.length - 1).toFixed(1) + '" cy="' + yAt(last.price).toFixed(1) + '" r="7" fill="' + lineColor + '" fill-opacity=".16"/>';
-      html += '<circle cx="' + xAt(data.length - 1).toFixed(1) + '" cy="' + yAt(last.price).toFixed(1) + '" r="3.2" fill="#F5F5F7" stroke="#000000" stroke-width="1.6"/>';
+      html += '<circle cx="' + xAt(data.length - 1).toFixed(1) + '" cy="' + yAt(last.price).toFixed(1) + '" r="3.2" fill="' + colors.surface + '" stroke="' + lineColor + '" stroke-width="1.6"/>';
     } else {
       var candleWidth = Math.max(4, Math.min(13, (plotWidth / data.length) * .58));
       data.forEach(function (point, index) {
@@ -2999,17 +3099,18 @@
     var line = points.map(function (point, index) { return (index ? "L" : "M") + point[0] + " " + point[1]; }).join(" ");
     var areaBase = (yBottom + 30).toFixed(1);
     var area = line + " L" + points[points.length - 1][0] + " " + areaBase + " L" + points[0][0] + " " + areaBase + " Z";
-    var color = "#F5F5F7";
+    var direction = prices[prices.length - 1] >= prev ? "--up" : "--down";
+    var color = getComputedStyle(document.body).getPropertyValue(direction).trim() || "#201F1B";
     var baseY = yAt(prev).toFixed(1);
     svg.innerHTML =
       '<defs><linearGradient id="hs-grad" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0%" stop-color="#5AC8FA" stop-opacity=".24"/>' +
-        '<stop offset="100%" stop-color="#0A84FF" stop-opacity="0"/>' +
+        '<stop offset="0%" stop-color="' + color + '" stop-opacity=".18"/>' +
+        '<stop offset="100%" stop-color="' + color + '" stop-opacity="0"/>' +
       "</linearGradient></defs>" +
       '<path d="' + area + '" fill="url(#hs-grad)"/>' +
-      '<line x1="' + padX + '" y1="' + baseY + '" x2="' + (W - padX) + '" y2="' + baseY + '" stroke="rgba(255,255,255,.28)" stroke-width="1" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"/>' +
+      '<line x1="' + padX + '" y1="' + baseY + '" x2="' + (W - padX) + '" y2="' + baseY + '" stroke="rgba(32,31,27,.28)" stroke-width="1" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"/>' +
       '<path d="' + line + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
-      '<circle cx="' + points[points.length - 1][0] + '" cy="' + points[points.length - 1][1] + '" r="3" fill="#fff"/>';
+      '<circle cx="' + points[points.length - 1][0] + '" cy="' + points[points.length - 1][1] + '" r="3" fill="' + color + '"/>';
   }
 
   function addToWatch(symbol) {
@@ -3049,11 +3150,12 @@
   /* ------------------------------------------------------------
      View router
      ------------------------------------------------------------ */
-  var VIEWS = ["terminal", "market", "watchlist", "data"];
+  var VIEWS = ["terminal", "market", "watchlist", "disclosures", "data"];
   function setView(view, options) {
     if (VIEWS.indexOf(view) < 0) view = "terminal";
     var changed = state.view !== view;
     state.view = view;
+    document.body.classList.toggle("intel-page", view === "disclosures");
     $$(".view").forEach(function (section) { section.hidden = section.id !== "view-" + view; });
     $$(".nav-tab").forEach(function (tab) {
       var active = tab.getAttribute("data-view") === view;
@@ -3063,6 +3165,7 @@
     });
     if (view === "market") renderMarket();
     if (view === "watchlist") renderWatchView();
+    if (view === "disclosures") document.dispatchEvent(new Event("disclosures:open"));
     if (view === "data") renderDataView();
     if (!options || !options.silent) {
       try { window.history.replaceState(null, "", "#" + view); } catch (error) {}
@@ -3161,7 +3264,7 @@
     state.periodRequestId += 1;
     state.symbol = symbol;
 
-    setView("terminal");
+    if (!opts.quiet) setView("terminal");
     var input = $("#search-input");
     if (input) input.value = localStock ? localStock.symbol : query;
     $("#suggestions").hidden = true;
@@ -3666,11 +3769,13 @@
     document.addEventListener("keydown", function (event) {
       var target = event.target;
       var tag = (target.tagName || "").toLowerCase();
-      var typing = tag === "input" || tag === "textarea" || target.isContentEditable;
+      var typing = tag === "input" || tag === "textarea" || tag === "select" || target.isContentEditable;
+      if (target.closest("#intel-reader")) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        $("#search-input").focus();
-        $("#search-input").select();
+        var searchInput = state.view === "disclosures" ? $("#disclosure-query") : $("#search-input");
+        searchInput.focus();
+        searchInput.select();
         return;
       }
       if (event.key === "Escape") {

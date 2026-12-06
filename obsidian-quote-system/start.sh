@@ -4,6 +4,9 @@ set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VENV_DIR="$PROJECT_DIR/.venv"
 RUN_DIR="$PROJECT_DIR/.run"
+API_PORT="${API_PORT:-8000}"
+FRONTEND_PORT="${FRONTEND_PORT:-21796}"
+export API_PORT FRONTEND_PORT
 
 cd "$PROJECT_DIR"
 if [[ -f "$PROJECT_DIR/.env" ]]; then
@@ -30,9 +33,10 @@ fi
 
 "$VENV_DIR/bin/python" - <<'PY'
 import socket
+import os
 import time
 
-ports = (8000, 21796)
+ports = (int(os.environ["API_PORT"]), int(os.environ["FRONTEND_PORT"]))
 deadline = time.monotonic() + 8
 while True:
     busy = []
@@ -50,11 +54,13 @@ while True:
     time.sleep(0.2)
 PY
 
-setsid "$VENV_DIR/bin/python" -m uvicorn app.main:app --app-dir "$PROJECT_DIR/backend" --host 127.0.0.1 --port 8000 > "$RUN_DIR/backend.log" 2>&1 < /dev/null &
+BASE_ORIGINS="${ALLOWED_ORIGINS:-http://127.0.0.1:21796,http://localhost:21796,http://127.0.0.1:5173,http://localhost:5173}"
+API_ORIGINS="$BASE_ORIGINS,http://127.0.0.1:$FRONTEND_PORT,http://localhost:$FRONTEND_PORT"
+ALLOWED_ORIGINS="$API_ORIGINS" setsid "$VENV_DIR/bin/python" -m uvicorn app.main:app --app-dir "$PROJECT_DIR/backend" --host 127.0.0.1 --port "$API_PORT" > "$RUN_DIR/backend.log" 2>&1 < /dev/null &
 BACKEND_PID=$!
 echo "$BACKEND_PID" > "$RUN_DIR/backend.pid"
 
-setsid "$VENV_DIR/bin/python" -m http.server 21796 --bind 127.0.0.1 --directory "$PROJECT_DIR/frontend" > "$RUN_DIR/frontend.log" 2>&1 < /dev/null &
+setsid "$VENV_DIR/bin/python" -m http.server "$FRONTEND_PORT" --bind 127.0.0.1 --directory "$PROJECT_DIR/frontend" > "$RUN_DIR/frontend.log" 2>&1 < /dev/null &
 FRONTEND_PID=$!
 echo "$FRONTEND_PID" > "$RUN_DIR/frontend.pid"
 
@@ -62,9 +68,10 @@ if ! "$VENV_DIR/bin/python" - <<'PY'
 import time
 import urllib.request
 
+import os
 checks = {
-    "API": "http://127.0.0.1:8000/api/v1/health",
-    "frontend": "http://127.0.0.1:21796/",
+    "API": f"http://127.0.0.1:{os.environ['API_PORT']}/api/v1/health",
+    "frontend": f"http://127.0.0.1:{os.environ['FRONTEND_PORT']}/",
 }
 pending = set(checks)
 deadline = time.monotonic() + 20
@@ -90,7 +97,8 @@ then
   exit 1
 fi
 
-echo "Frontend: http://127.0.0.1:21796/"
-echo "Backend:  http://127.0.0.1:8000/"
-echo "API docs: http://127.0.0.1:8000/docs"
+echo "Frontend: http://127.0.0.1:$FRONTEND_PORT/?api=http://127.0.0.1:$API_PORT"
+echo "Announcements: http://127.0.0.1:$FRONTEND_PORT/?api=http://127.0.0.1:$API_PORT#disclosures"
+echo "Backend:  http://127.0.0.1:$API_PORT/"
+echo "API docs: http://127.0.0.1:$API_PORT/docs"
 echo "Run ./stop.sh to stop both services."

@@ -8,6 +8,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.intel_routes import router as intel_router
 from app.schemas import HealthResponse, IndicesResponse, QuoteResponse, SearchResponse
 from app.services.adapter import market_data
 from app.services.mock_engine import INDICES, PERIODS, STOCKS
@@ -30,9 +31,11 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=configured_origins(),
     allow_credentials=False,
-    allow_methods=["GET", "OPTIONS"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Accept", "Content-Type"],
 )
+
+app.include_router(intel_router)
 
 
 @app.get("/", tags=["system"])

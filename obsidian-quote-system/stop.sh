@@ -27,6 +27,6 @@ stop_service() {
   rm -f "$pid_file"
 }
 
-stop_service frontend "http.server 21796"
+stop_service frontend "http.server"
 stop_service backend "uvicorn app.main:app"
 echo "Project services stopped."
