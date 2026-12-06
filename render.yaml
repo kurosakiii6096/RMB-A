@@ -15,7 +15,9 @@ services:
     runtime: static
     rootDir: obsidian-quote-system/frontend
     buildCommand: >-
-      printf 'window.OBSIDIAN_API_BASE_URL = \042%s\042;\n' "https://$API_BASE_URL" > config.js
+      API_HOST="${API_BASE_URL#https://}";
+      case "$API_HOST" in *.*) ;; *) API_HOST="${API_HOST}.onrender.com";; esac;
+      printf 'window.OBSIDIAN_API_BASE_URL = \042https://%s\042;\n' "$API_HOST" > config.js
     staticPublishPath: .
     envVars:
       - key: API_BASE_URL

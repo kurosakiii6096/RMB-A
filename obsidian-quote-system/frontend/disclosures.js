@@ -268,6 +268,16 @@
     const localHost = /^(127\.0\.0\.1|localhost)$/;
     const local = localHost.test(window.location.hostname) && localHost.test(new URL(configuredApi).hostname);
     const candidates = new Set([configuredApi, ...(local ? window.OBSIDIAN_LOCAL_API_FALLBACKS || [] : [])]);
+    if (window.location.hostname.endsWith(".onrender.com")) {
+      try {
+        const url = new URL(configuredApi);
+        if (/^[a-z0-9-]+$/i.test(url.hostname)) {
+          candidates.add(`${url.protocol}//${url.hostname}.onrender.com`);
+        }
+      } catch {
+        // Keep the configured address so the normal connection error remains actionable.
+      }
+    }
     let reachedApi = false;
     for (const base of candidates) {
       try {
